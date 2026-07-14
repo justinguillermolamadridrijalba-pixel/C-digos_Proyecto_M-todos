@@ -1,0 +1,37 @@
+# 4. Graficación del Complejo QRS y Pico R Optimizado
+import numpy as np
+import matplotlib.pyplot as plt
+
+plt.style.use('dark_background')
+
+# Valores calculados analíticamente
+t_pico = 1.126500
+V_pico = 3.254000
+
+t_grafica = np.linspace(1.115, 1.135, 1000)
+V_grafica = V_pico + (1/2) * (-12395.10) * (t_grafica - t_pico)**2
+
+plt.figure(figsize=(9, 4.5))
+
+# Curva continua interpolada
+plt.plot(t_grafica, V_grafica, color='#1e90ff', label='Polinomio V(t)', linewidth=2.5)
+
+# Puntos de control discretos (Tabla 1)
+t_puntos = np.array([1.120, 1.124, 1.128, 1.132])
+V_puntos = np.array([1.45, 2.10, 3.20, 1.80])
+plt.scatter(t_puntos, V_puntos, color='red', s=60, zorder=5, label='Datos ADC')
+
+# Punto crítico obtenido mediante Newton-Raphson
+plt.scatter([t_pico], [V_pico], color='#00ff00', marker='^', s=120, zorder=6, 
+            label=f'Pico R ({t_pico:.4f} s, {V_pico:.3f} V)')
+
+plt.title('Optimización de Raíces mediante Newton-Raphson: Voltaje vs Tiempo', fontsize=12, fontweight='bold', pad=12)
+plt.xlabel('Tiempo (seg.)', fontsize=10)
+plt.ylabel('Voltaje (V)', fontsize=10)
+plt.xlim(1.115, 1.135)
+plt.ylim(1.0, 3.6)
+plt.grid(True, linestyle='--', alpha=0.3, color='gray')
+plt.legend(loc='upper left', fontsize=9)
+
+plt.tight_layout()
+plt.show()

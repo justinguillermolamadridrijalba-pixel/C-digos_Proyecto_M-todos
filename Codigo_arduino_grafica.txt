@@ -1,0 +1,33 @@
+const int ECG_PIN = A0;
+const int LO_PLUS = 10;
+const int LO_MINUS = 11;
+const unsigned long SAMPLE_INTERVAL = 4000; // 250 Hz
+
+void setup() {
+  // Velocidad de transmisión
+  Serial.begin(115200);
+  
+  pinMode(LO_PLUS, INPUT);
+  pinMode(LO_MINUS, INPUT);
+  
+}
+
+void loop() {
+  static unsigned long lastSample = 0;
+  unsigned long now = micros();
+
+  if (now - lastSample >= SAMPLE_INTERVAL) {
+    lastSample = now;
+    
+    // Verificación de cables desconectados (Leads Off)
+    if (digitalRead(LO_PLUS) == 1 || digitalRead(LO_MINUS) == 1) {
+      // Si están desconectados, manda 0V para ver una línea plana
+      Serial.println(0.0000); 
+    } else {
+      // Lectura del sensor
+      int raw = analogRead(ECG_PIN);
+      float v = raw * (5.0 / 1023.0);
+      Serial.println(v, 4);
+    }
+  }
+}

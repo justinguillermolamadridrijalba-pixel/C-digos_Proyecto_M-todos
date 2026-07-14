@@ -1,0 +1,48 @@
+
+const int ECG_PIN = A0;
+const int LO_PLUS = 10;
+const int LO_MINUS = 11;
+const unsigned long SAMPLE_INTERVAL = 4000; // 4000 us -> 250 Hz (h = 0.004s)
+
+unsigned long startTime;
+
+void setup() {
+  // Velocidad de transmisión rápida para no crear cuellos de botella
+  Serial.begin(115200);
+  
+  pinMode(LO_PLUS, INPUT);
+  pinMode(LO_MINUS, INPUT);
+  
+
+  Serial.println("Tiempo_s,Voltaje_V");
+  
+  startTime = micros();
+}
+
+void loop() {
+  static unsigned long lastSample = 0;
+  unsigned long now = micros();
+
+  // Control estricto de tiempo mediante interrupción por software (Timer)
+  if (now - lastSample >= SAMPLE_INTERVAL) {
+    lastSample = now;
+    
+    // Cálculo del tiempo transcurrido en segundos
+    float t = (now - startTime) / 1000000.0;
+    
+    // Sistema "Leads Off": Verifica si los parches están bien pegados al cuerpo
+    if (digitalRead(LO_PLUS) == 1 || digitalRead(LO_MINUS) == 1) {
+      Serial.print(t, 4);
+      Serial.println(",0.0000"); // Envía 0V si están desconectados
+    } else {
+      // Lectura analógica normal (0 - 1023)
+      int raw = analogRead(ECG_PIN);
+      
+      float v = raw * (5.0 / 1023.0);
+
+      Serial.print(t, 4);
+      Serial.print(",");
+      Serial.println(v, 4);
+    }
+  }
+}
